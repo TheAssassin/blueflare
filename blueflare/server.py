@@ -173,6 +173,10 @@ class Server:
         self.versionbuild = None
         self.versionbranch = None
 
+        # RE 2.0.0+ properties, we don't really use them
+        self.aiskill = None
+        self.aibots = None
+
         # players are appended to the queryresponse and thus the last part
         self.players = None
 
@@ -223,14 +227,13 @@ class Server:
         self.time_left = stream.next_int()
         ints_read += 1
 
-        # 15 values fetched
-        # make sure there're no ints left to be fetched before interpreting
-        # the following bytes as map name strings
-        # TODO: notify in those cases so that the application is updated on
-        # protocol updates
-        for i in range(15, self.number_of_ints):
-            # throw away value
-            stream.next_int()
+        # some newer RE 2.0.9+ builds send 17 attrs instead of 15 (not consistent)
+        if self.number_of_ints > 15:
+            # we do not really need these two properties, but we have to parse them
+            self.aiskill = stream.next_int()
+            ints_read += 1
+            self.aibots = stream.next_int()
+            ints_read += 1
 
         # make sure all int attributes have been read correctly
         assert self.number_of_ints == ints_read, f"{self.hostname}:{self.port} ({self.number_of_ints} != {ints_read})"
