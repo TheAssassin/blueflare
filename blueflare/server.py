@@ -230,9 +230,13 @@ class Server:
 
         self.description = stream.next_string()
 
+        # support for a "versionbuild" has been added in 1.6.0
+        # still available in Red Eclipse >= 2.0.0
         if self.version >= (1, 6, 0):
             self.versionbuild = stream.next_string()
 
+        # from 1.5.5 on, the server sends a versionbranch string which has to
+        # be parsed
         if self.version >= (1, 5, 4):
             try:
                 self.versionbranch = stream.next_string()
