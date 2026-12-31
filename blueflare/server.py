@@ -185,11 +185,15 @@ class Server:
         # the number of integers following this value
         # after this, the map name string etc. will follow
         self.number_of_ints = stream.next_int()
+        ints_read = 0
 
         self.protocol = stream.next_int()
+        ints_read += 1
         self.game_mode = self.GAMEMODES[stream.next_int()]
+        ints_read += 1
 
         mutators = stream.next_int()
+        ints_read += 1
         self.mutators = [k for k, v in self.MUTATORS.items() if v & mutators]
         for i, gsp in enumerate(["gsp1", "gsp2", "gsp3"]):
             if gsp in self.mutators:
@@ -197,17 +201,27 @@ class Server:
                 self.mutators[self.mutators.index(gsp)] = gsp_description
 
         self.time_remaining = stream.next_int()
+        ints_read += 1
         self.max_slots = stream.next_int()
+        ints_read += 1
         self.mastermode = self.MASTERMODES[stream.next_int()]
+        ints_read += 1
         self.modification_percentage = stream.next_int()
+        ints_read += 1
         self.number_of_game_vars = stream.next_int()
+        ints_read += 1
         self.version = (stream.next_int(),
                         stream.next_int(),
                         stream.next_int())
+        ints_read += 3
         self.version_platform = stream.next_int()
+        ints_read += 1
         self.version_arch = stream.next_int()
+        ints_read += 1
         self.game_state = stream.next_int()
+        ints_read += 1
         self.time_left = stream.next_int()
+        ints_read += 1
 
         # 15 values fetched
         # make sure there're no ints left to be fetched before interpreting
@@ -217,6 +231,9 @@ class Server:
         for i in range(15, self.number_of_ints):
             # throw away value
             stream.next_int()
+
+        # make sure all int attributes have been read correctly
+        assert self.number_of_ints == ints_read, f"{self.hostname}:{self.port} ({self.number_of_ints} != {ints_read})"
 
         self.map_name = stream.next_string()
 
